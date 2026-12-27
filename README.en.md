@@ -50,6 +50,18 @@ GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-buildvcs=false go vet -mod=vendor ./...
 
 The prior validation included 177 passing offline tests and subtests, race detection, browser smoke tests against synthetic inputs, and byte-identical Windows x64/ARM64 rebuilds. These are historical results, not a live Apple upload claim.
 
+## Obtain an App Store Connect API key
+
+An App Store Connect API key is required, not an Apple Developer push key, development certificate, or .p12.
+
+1. Sign in to [App Store Connect](https://appstoreconnect.apple.com/).
+2. If your profile has no Individual API Key section, open [Users and Access → Integrations → App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api). When **Request Access** appears, the Account Holder must review and accept Apple's terms, submit the request, and wait for approval.
+3. After approval, for an individual key, open the account menu → Edit Profile → Individual API Key, generate and download the key, and record its Key ID. Select **Individual** in the uploader; no Issuer ID is needed. If the option is still absent, check the user's permission to generate individual keys.
+4. For a team key, use Team Keys in Integrations; select a role with the required upload permissions, record Key ID and Issuer ID, and choose **Team** in the uploader.
+5. Apple permits downloading each private `.p8` key only once. Store it securely, never share it or commit it. Do not revoke an existing key indiscriminately; follow Apple's guidance if a key is lost or compromised.
+
+[Apple's API key guide](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/) · [Build upload role requirements](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/)
+
 ## Before running
 
 Use a dedicated, appropriately authorized Apple API key and a trusted local IPA path. Never paste or attach private keys, production IPA files, certificates, JWTs, signed URLs, or account identifiers in public issue reports. For offline development, use generated synthetic keys and mock services. Review [SECURITY.md](SECURITY.md).

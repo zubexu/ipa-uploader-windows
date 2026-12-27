@@ -42,6 +42,18 @@
 5. 点击“测试连接”检查读取权限与 App 匹配。成功后再点“一键上传”。连接测试无法证明有写入权限。上传途中请保持工具运行、网络连通，避免移动或修改文件。
 6. 等待苹果处理结果。可通过“查看构建版本”前往 TestFlight 核实。完成后点右上角“退出”。若直接关闭标签页，正在执行的任务可能继续运行。没有活动任务、文件框及页面请求约四分钟后，程序自动退出。
 
+## 获取 App Store Connect API 密钥
+
+首次使用需要 App Store Connect API 密钥，而非 Apple Developer 网站的推送密钥、开发证书或 .p12。
+
+1. 登录 [App Store Connect](https://appstoreconnect.apple.com/)。
+2. 若「编辑个人资料」中没有个人 API 密钥入口，先前往 [用户和访问 → 集成 → App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api)。如果显示「请求访问」，由账户持有人阅读并同意 Apple 的条款，提交 API 访问请求，等待获批。
+3. 获批后，个人密钥：点击右上角姓名 → 编辑个人资料 → Individual API Key（个人 API 密钥）→ 生成并下载。记录对应 Key ID，在本工具选「个人」，无需 Issuer ID。若仍无入口，请确认用户具有生成个人 API 密钥的权限。
+4. 团队密钥：在上述集成页的团队密钥（Team Keys）创建具备上传所需权限的密钥，记录 Key ID、Issuer ID，并选择本工具的「团队」模式。
+5. 私钥 `.p8` 仅可下载一次，保存在受保护的本地目录；不要发给他人、提交 GitHub 或公开截图。已有密钥不应随意撤销；若丢失或泄露，请依据 Apple 指南处理。
+
+[Apple 官方 API 密钥指引](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/) · [上传构建版本的角色要求](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/)
+
 ## 密钥和本地记录
 
 - 团队密钥来自 [用户和访问 → 集成](https://appstoreconnect.apple.com/access/integrations/api)。个人密钥来自个人资料页，界面请选择“个人”。两者均需对应的 App Store Connect API 私钥。签名用的 .p12、描述文件、推送密钥和 Apple 账户密码均不能替代。
