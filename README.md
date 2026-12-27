@@ -10,6 +10,14 @@
 
 需要在 Windows 上处理 IPA 重签名或 USB 安装？可查看独立项目 [IPA Signer for Windows](https://github.com/zubexu/ipa-signer-windows)。请使用合法授权的证书和描述文件；该项目尚未完成实体 Windows 真机验收，不等同于本上传工具的功能。
 
+## 界面预览 / UI Preview
+
+选择 IPA 文件、配置 App Store Connect API 密钥并开始上传，一屏完成。
+
+[![IPA 上传助手 1.1.0 主界面](docs/screenshots/uploader-main.png)](docs/screenshots/uploader-main.png)
+
+*图示为 1.1.0 实际界面的离线模拟测试截图，展示未输入真实 IPA 或密钥的初始状态；不是实体 Windows 或真实 App Store Connect 上传验收。点击可查看原尺寸。*
+
 ## Windows 下载（预览版）
 
 [全部下载（GitHub Releases）](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview)

@@ -6,6 +6,12 @@ An independent desktop upload assistant for developers who already have an App S
 
 > **1.1.0 preview status:** native Windows x64 and ARM64 hosted-VM offline tests, builds, file-dialog QA and standalone executable startup smoke passed. x64 synthetic browser integration passed. Physical desktop ZIP validation, ARM64 browser integration, actual App Store Connect upload and Authenticode signing remain unverified. See [validation evidence](VALIDATION.md). Do not treat the preview as a proven production uploader.
 
+## UI preview
+
+[![IPA Uploader 1.1.0 main interface](docs/screenshots/uploader-main.png)](docs/screenshots/uploader-main.png)
+
+*Actual frontend from the v1.1.0 offline browser demonstration. No real IPA or key is selected; not evidence of physical Windows or live App Store Connect upload validation. Click for full size.*
+
 ## What it does
 
 - Inspect the IPA archive, bundle identifier, version, build number, device architecture, signing structures, and provisioning metadata; the checks are structural and are **not** a substitute for Apple's signature validation.
