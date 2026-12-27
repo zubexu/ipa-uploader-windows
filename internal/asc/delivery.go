@@ -93,13 +93,14 @@ func (m *meter) Read(b []byte) (int, error) {
 
 // Intent is constrained at the desktop boundary as well. Check never writes to
 // Apple. Resume may only use a verified, pre-existing reservation.
-type Options struct{ Directory, Intent string }
+type Options struct{ Directory, Intent, ExpectedUpload string }
 type flow struct {
 	*Client
 	wrote                                     bool
 	ctx                                       context.Context
 	a                                         App
 	version, build, checksum, sha, name, mode string
+	expectedUpload, createError               string
 	f                                         *os.File
 	orig                                      os.FileInfo
 	emit                                      Notify
@@ -134,6 +135,10 @@ func (c *Client) Deliver(ctx context.Context, f *os.File, a App, version, build 
 	}
 	switch opt.Intent {
 	case "start", "check", "resume":
+	case "adopt":
+		if !idFormat.MatchString(opt.ExpectedUpload) {
+			return errors.New("缺少待接续的已核对任务 ID。")
+		}
 	default:
 		return errors.New("请选择可用的操作。")
 	}
@@ -151,7 +156,7 @@ func (c *Client) Deliver(ctx context.Context, f *os.File, a App, version, build 
 		return e
 	}
 
-	d := &flow{Client: c, ctx: ctx, f: f, orig: orig, a: a, version: version, build: build, mode: opt.Intent, name: filepath.Base(f.Name()), emit: notify, j: j}
+	d := &flow{Client: c, ctx: ctx, f: f, orig: orig, a: a, version: version, build: build, mode: opt.Intent, expectedUpload: opt.ExpectedUpload, name: filepath.Base(f.Name()), emit: notify, j: j}
 	d.event("hash", "正在核对本地文件指纹", "", 0)
 	d.checksum, d.sha, e = hashes(ctx, f, orig.Size(), notify)
 	if e != nil {
@@ -209,6 +214,15 @@ func (d *flow) reconcile() error {
 		return d.ctx.Err()
 	}
 	r := &d.j.record
+	if d.mode == "adopt" {
+		if e != nil || v == nil || v.ID != d.expectedUpload {
+			return d.hold("原空任务记录已变更，已停止。请重新核对。", "check")
+		}
+		if r.Phase != "" && !(r.Phase == "creating" && r.Digest == d.sha && r.NameHash == fingerprint(d.name) && r.Upload == "") {
+			return d.hold("本机已有其他接续记录，不能接管。", "check")
+		}
+		return d.inspectEmpty(v.ID, true)
+	}
 	if e != nil {
 		if r.Upload != "" {
 			return d.observeOnly("记录列表暂时不可用。")
@@ -240,8 +254,15 @@ func (d *flow) reconcile() error {
 	if v.ID != r.Upload || r.Digest != d.sha {
 		// Another tool (or an ambiguous create) may own the upload. A version
 		// match alone is never permission to send bytes to that reservation.
+		if d.mode == "check" && (r.Phase == "" || (r.Phase == "creating" && r.Digest == d.sha && r.NameHash == fingerprint(d.name) && r.Upload == "")) {
+			return d.inspectEmpty(v.ID, false)
+		}
 		d.j.record = receipt{Upload: v.ID}
-		return d.observeOnly("同构建号已有任务，无法证明它与当前文件一致。")
+		reason := "同构建号已有任务，无法证明它与当前文件一致。"
+		if d.createError != "" {
+			reason += " 创建响应：" + d.createError
+		}
+		return d.observeOnly(reason)
 	}
 	u, e := d.status()
 	if e != nil {
@@ -261,9 +282,56 @@ func (d *flow) observeOnly(reason string) error {
 		return d.hold(reason+" "+e.Error(), "check")
 	}
 	if u.Data.Attributes.State.State == "AWAITING_UPLOAD" {
-		return d.hold(reason+" 为避免重复提交，本次只查询状态。", "check")
+		return d.hold(reason+" 苹果状态：等待上传。为避免重复提交，本次只查询状态；可重新核对文件登记情况。", "check")
 	}
 	return d.monitor(&u)
+}
+
+// A reservation with no registered files may be adopted only after a
+// user requests the exact previously inspected ID; no DELETE, no second POST
+// buildUploads, and no reuse of a file resource based on name/size.
+func (d *flow) inspectEmpty(id string, confirmed bool) error {
+	original := d.j.record
+	d.j.record = receipt{Upload: id}
+	u, e := d.status()
+	if e != nil {
+		return d.hold("无法核对原任务。"+e.Error(), "check")
+	}
+	if u.Data.Attributes.State.State != "AWAITING_UPLOAD" {
+		return d.external(u)
+	}
+	if len(u.Included) != 0 {
+		return d.hold("苹果端已有构建详情，不能接管。", "check")
+	}
+	var page struct {
+		Data  []fileItem
+		Links pageLinks
+		Meta  struct{ Paging struct{ Total int } }
+	}
+	if e := d.api(d.ctx, "GET", "buildUploads/"+id+"/buildUploadFiles?limit=200", nil, &page); e != nil {
+		return d.hold("苹果状态：等待上传；无法核对文件登记。"+e.Error(), "check")
+	}
+	if page.Data == nil || page.Links.Next != "" || page.Meta.Paging.Total > len(page.Data) {
+		return d.hold("苹果文件记录不完整，不能接管。", "check")
+	}
+	if len(page.Data) != 0 {
+		return d.hold(fmt.Sprintf("苹果状态：等待上传；已有 %d 个文件登记，无法安全确认归属。本次没有传输文件。", len(page.Data)), "check")
+	}
+	if !confirmed {
+		return d.hold("苹果状态：等待上传；已确认原任务没有登记任何文件。确认没有其他上传器处理此任务后，可继续这个空任务，不会创建第二个构建任务。", "adopt")
+	}
+	if err := d.ctx.Err(); err != nil {
+		return err
+	}
+	if !d.unchanged() {
+		return d.hold("本地 IPA 在核对期间发生变化，已停止。", "check")
+	}
+	d.j.record = receipt{Upload: id, Digest: d.sha, NameHash: fingerprint(d.name)}
+	if e := d.j.save("reserved"); e != nil {
+		d.j.record = original
+		return e
+	}
+	return d.register()
 }
 
 // Status reads for another submitter must never publish local success, change
@@ -313,6 +381,11 @@ func (d *flow) reserve() error {
 		}
 		if d.ctx.Err() != nil {
 			return d.ctx.Err()
+		}
+		if e != nil {
+			d.createError = e.Error()
+		} else {
+			d.createError = "未返回有效任务 ID。"
 		}
 		d.event("reconcile", "创建结果未知，正在核对同版本记录", "", 0)
 		return d.reconcile()

@@ -6,7 +6,7 @@ try{
  else token=sessionStorage.getItem('session')||'';
 }catch{}
 if(location.hash)history.replaceState(null,'',location.pathname);
-let job='',next='start',lost='',cancelRequested=false,autoID='',revision=0;
+let candidateUpload='',job='',next='start',lost='',cancelRequested=false,autoID='',revision=0;
 let data=null, path='', personal=false, working=false, starting=false, checking=false, picking=false, closed=false, taskActive=false, lastTask='', pollID;
 const active=()=>working||starting||checking||picking||taskActive||closed||!!lost;
 const cfg=()=>({individual:personal,keyPath:$('keyPath').value.trim().replace(/^"|"$/g,''),keyId:$('keyId').value.trim(),issuer:personal?'':$('issuer').value.trim()});
@@ -41,11 +41,11 @@ function lock(){
  for(const el of document.querySelectorAll('.columns input,.columns button'))el.disabled=busy;
  const noFile=!data||Boolean(data.problems?.length);
  const other=next==='other';
- $('lookup').hidden=closed||taskActive||other||noFile||next==='check'||next==='resume';
+ $('lookup').hidden=closed||taskActive||other||noFile||next==='check'||next==='resume'||next==='adopt';
  $('lookup').disabled=busy;
  $('start').hidden=closed||taskActive||other;
  $('start').disabled=busy||Boolean(data?.problems?.length);
- $('start').querySelector('span').textContent=next==='resume'?'继续原任务':next==='check'?'重新核对':lastTask==='failed'?'核对并重试':'一键上传';
+ $('start').querySelector('span').textContent=next==='adopt'?'确认接续空任务':next==='resume'?'继续原任务':next==='check'?'重新核对':lastTask==='failed'?'核对并重试':'一键上传';
  $('start').querySelector('svg').toggleAttribute('hidden',next==='check');
  $('nextFile').hidden=closed||taskActive||!other;$('nextFile').disabled=busy;
  $('stop').hidden=!taskActive||closed;$('stop').disabled=closed||cancelRequested;
@@ -144,10 +144,10 @@ async function auth(action){
  finally{working=false;lock()}
 }
 function update(v){
- taskActive=v.active;lastTask=v.phase;job=v.job;next=v.next||'start';if(!v.active)cancelRequested=false;
+ taskActive=v.active;lastTask=v.phase;job=v.job;next=v.next||'start';candidateUpload=v.uploadId||'';if(!v.active)cancelRequested=false;
  const p=v.phase;
  const kind=p==='done'?'ok':p==='failed'?'error':['pending','existing'].includes(p)?'warn':'';
- summary(next==='resume'?'可以接续原任务':labels[p]||'检查状态',v.message,kind);
+ summary(next==='adopt'?'已核对空任务':next==='resume'?'可以接续原任务':labels[p]||'检查状态',v.message,kind);
  if((v.bytes>0||p==='send')&&!v.message.includes('没有发送文件')){
   const n=v.total?Math.min(100,v.bytes/v.total*100):0;
   $('track').hidden=false;$('bar').value=n;
@@ -188,11 +188,12 @@ async function start(intent){
  if(active())return;
  if(!data){if(!$('pathForm').hidden&&$('path').value.trim())await select($('path').value);else await pick('ipa');return}
  if(data.problems.length||!validate())return;
+ if(intent==='adopt' && (!candidateUpload || !confirm('确认继续将当前 '+data.name+' '+data.version+' ('+data.build+') 的 IPA 上传到已核对的空任务？\n任务 ID: '+candidateUpload+'\n请确认没有其他电脑或上传器正在处理本任务。本操作不会删除任务或自动提审。')))return;
  if(intent!=='check'&&data.warnings.length&&!confirm('预检发现以下限制，请核实后再继续。\n'+data.warnings.join('\n')+'\n是否继续上传？'))return;
  const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
  revision++;clearTimeout(pollID);starting=true;lock();note('authMsg');summary(intent==='check'?'正在核对状态':'正在准备上传','正在复查本地文件…');
  try{
-  const v=await call('start',{path,job:id,intent,config:cfg(),bundle:data.bundleId,version:data.version,build:data.build,acceptWarnings:intent!=='check'});update(v)
+  const v=await call('start',{path,job:id,intent,expectedUpload:intent==='adopt'?candidateUpload:'',config:cfg(),bundle:data.bundleId,version:data.version,build:data.build,acceptWarnings:intent!=='check'});update(v)
  }catch(e){
   if(e.confirmed)summary('无法执行本次操作',e.message,'error');
   else{lost=id;unknownPolls=0;summary('正在核对本机任务','尚未收到启动结果，将先查询状态。','warn')}

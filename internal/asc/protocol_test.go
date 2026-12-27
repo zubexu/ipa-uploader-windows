@@ -254,7 +254,7 @@ func TestDeliveryProtocol(t *testing.T) {
 			phases = append(phases, e.Phase)
 		}
 		last = e
-	}, Options{t.TempDir(), "start"})
+	}, Options{Directory: t.TempDir(), Intent: "start"})
 	if err != nil || strings.Join(phases, ",") != "hash,reconcile,reserve,send,commit,processing,done" || last.Bytes != 13 || !strings.Contains(last.Message, "WARN1") {
 		t.Fatalf("delivery: %v, phases %v, final event %+v", err, phases, last)
 	}
@@ -321,7 +321,7 @@ func TestDeliveryErrors(t *testing.T) {
 			err := c.Deliver(t.Context(), f, App{ID: "123"}, "1.2.3", "42", func(e Event) {
 				last = e
 				checkLeak(e.Message)
-			}, Options{t.TempDir(), "start"})
+			}, Options{Directory: t.TempDir(), Intent: "start"})
 			if err != nil {
 				checkLeak(err.Error())
 			}
@@ -355,7 +355,7 @@ func TestRejectBadOperations(t *testing.T) {
 				t.Fatal("test case did not change the response")
 			}
 			c, f := fixture(t, false, responseStep{create, 201, uploadReply}, responseStep{register, 201, bad})
-			if err := c.Deliver(t.Context(), f, App{ID: "123"}, "1.2.3", "42", func(Event) {}, Options{t.TempDir(), "start"}); err == nil {
+			if err := c.Deliver(t.Context(), f, App{ID: "123"}, "1.2.3", "42", func(Event) {}, Options{Directory: t.TempDir(), Intent: "start"}); err == nil {
 				t.Fatal("accepted invalid operation")
 			}
 		})
@@ -383,7 +383,7 @@ func TestCancelDelivery(t *testing.T) {
 						cancel()
 					}
 				}
-			}, Options{t.TempDir(), "start"})
+			}, Options{Directory: t.TempDir(), Intent: "start"})
 			if !errors.Is(err, context.Canceled) {
 				t.Fatalf("expected cancellation, got %v", err)
 			}

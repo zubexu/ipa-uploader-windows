@@ -60,6 +60,7 @@ type service struct {
 type input struct {
 	Job            string     `json:"job"`
 	Intent         string     `json:"intent"`
+	ExpectedUpload string     `json:"expectedUpload"`
 	AcceptWarnings bool       `json:"acceptWarnings"`
 	Config         asc.Config `json:"config"`
 	Path           string     `json:"path"`
@@ -108,13 +109,17 @@ func credentials(cfg asc.Config) (*asc.Client, error) {
 var validJob = regexp.MustCompile("^[a-f0-9]{32}$")
 
 func (s *service) start(in input) error {
-	if !validJob.MatchString(in.Job) || (in.Intent != "start" && in.Intent != "check" && in.Intent != "resume") {
+	if !validJob.MatchString(in.Job) || (in.Intent != "start" && in.Intent != "check" && in.Intent != "resume" && in.Intent != "adopt") {
 		return errors.New("请求编号或操作无效，请刷新页面。")
 	}
 	s.mu.Lock()
 	if s.current.Job == in.Job {
 		s.mu.Unlock()
 		return nil
+	}
+	if in.Intent == "adopt" && (s.current.Next != "adopt" || s.current.UploadID == "" || s.current.UploadID != in.ExpectedUpload || s.current.IPA != clean(in.Path) || s.current.Bundle != in.Bundle || s.current.Version != in.Version || s.current.Build != in.Build) {
+		s.mu.Unlock()
+		return errors.New("请先重新核对当前安装包与空任务，再确认接续。")
 	}
 	if s.closing || s.starting || s.current.Active || s.jobs[in.Job] {
 		s.mu.Unlock()
@@ -158,10 +163,10 @@ func (s *service) start(in input) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	s.cancel = cancel
 	s.current = task{Job: in.Job, Event: asc.Event{Phase: "lookup", Message: "正在匹配 App Store Connect 中的 App"}, Active: true, Total: i.Size, IPA: path, Bundle: i.BundleID, Version: i.Version, Build: i.Build}
-	go s.run(ctx, c, f, i, in.Intent)
+	go s.run(ctx, c, f, i, in.Intent, in.ExpectedUpload)
 	return nil
 }
-func (s *service) run(ctx context.Context, c *asc.Client, f *os.File, i ipa.Info, intent string) {
+func (s *service) run(ctx context.Context, c *asc.Client, f *os.File, i ipa.Info, intent, expectedUpload string) {
 	var problem error
 	defer f.Close()
 	defer func() {
@@ -218,7 +223,7 @@ func (s *service) run(ctx context.Context, c *asc.Client, f *os.File, i ipa.Info
 			v.UploadID = s.current.UploadID
 		}
 		s.current.Event = v
-	}, asc.Options{Directory: s.storage, Intent: intent})
+	}, asc.Options{Directory: s.storage, Intent: intent, ExpectedUpload: expectedUpload})
 }
 
 // A voluntary session cache holds identifiers and the path only. Version 1.1

@@ -4,7 +4,7 @@ An independent desktop upload assistant for developers who already have an App S
 
 [中文使用说明](README.md) · [Build and offline QA (中文)](BUILD.md) · [Changelog](CHANGELOG.md)
 
-> **1.1.2 preview:** fixes 12-character individual API key IDs and ApiKey_ filenames, retaining local IPA icon display from 1.1.1. The previous 1.1.0 distribution passed physical Windows x64 launch, file picking and development-signature rejection. This new version still needs physical-host retesting. Actual App Store Connect upload and Authenticode signing remain unverified. See [validation evidence](VALIDATION.md).
+> **1.1.3 preview:** adds read-only empty-reservation inspection and explicit continuation, retaining individual key support and IPA icon preview. The previous 1.1.0 distribution passed physical Windows x64 launch, file picking and development-signature rejection. This new version still needs physical-host retesting. Actual App Store Connect upload and Authenticode signing remain unverified. See [validation evidence](VALIDATION.md).
 
 ## UI preview
 
@@ -24,16 +24,16 @@ The application does not build, sign, resign, submit for review, release, or dis
 
 ## Windows downloads (pre-release)
 
-[All release assets](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.2-windows-preview)
+[All release assets](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.3-windows-preview)
 
 | Windows architecture | Portable ZIP (recommended; includes licenses) | Standalone EXE |
 | --- | --- | --- |
-| x64 (Intel / AMD) | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-x64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-x64.exe) |
-| ARM64 | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-ARM64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-ARM64.exe) |
+| x64 (Intel / AMD) | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/IPA-Uploader-1.1.3-Windows-x64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/IPA-Uploader-1.1.3-Windows-x64.exe) |
+| ARM64 | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/IPA-Uploader-1.1.3-Windows-ARM64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/IPA-Uploader-1.1.3-Windows-ARM64.exe) |
 
-[SHA-256 checksums](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/SHA256SUMS.txt) · [MIT license](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/LICENSE.txt) · [Third-party notices](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/THIRD-PARTY-NOTICES.txt)
+[SHA-256 checksums](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/SHA256SUMS.txt) · [MIT license](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/LICENSE.txt) · [Third-party notices](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/THIRD-PARTY-NOTICES.txt)
 
-The distribution binaries are macOS cross-builds and may differ in hash from native CI builds. Physical-host testing of 1.1.2, actual Apple upload, and Authenticode signing remain unverified. Verify origin and hash and keep Windows protections enabled.
+The distribution binaries are macOS cross-builds and may differ in hash from native CI builds. Physical-host testing of 1.1.3, actual Apple upload, and Authenticode signing remain unverified. Verify origin and hash and keep Windows protections enabled.
 
 [Previous release 1.1.0](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview)
 
@@ -69,3 +69,7 @@ Use a dedicated, appropriately authorized Apple API key and a trusted local IPA 
 This is an independent project, not affiliated with or endorsed by Apple. Apple, App Store Connect, and TestFlight are referenced solely to describe compatibility. See [Apple's Build Uploads API](https://developer.apple.com/documentation/appstoreconnectapi/build-uploads) and [upload help](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/).
 
 Project-authored source is licensed under the MIT License; bundled third-party components retain their respective licenses. Third-party notices are retained in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+### Existing empty upload reservation
+
+Recheck first. Explicit continuation is available only for a uniquely identified AWAITING_UPLOAD reservation with a complete empty file list and no conflicting local receipt. Verify the displayed ID, stop any other uploader, and confirm. No deletion or takeover of already registered files.

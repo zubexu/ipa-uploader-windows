@@ -56,7 +56,19 @@ let browser,page,current;
  await get('keyId').fill('QA12345678AB');await click('team');await click('test');await text('authMsg','10 位');
  await click('pickKey');await click('test');await text('authMsg','Issuer ID');
  await get('issuer').fill(current.issuer);await click('test');await text('authMsg','已连接');await click('save');await text('authMsg','本次已记住');
- await page.reload();await text('authMsg','已载入');await click('lookup');await text('title','等待核对');assert.equal(starts,1);
+ await page.reload();await text('authMsg','已载入');
+ if(process.env.QA_EXISTING_EMPTY==='1'){
+  await click('start');await text('title','等待核对');await text('detail','等待上传');assert.equal(starts,1);
+  await click('start');await text('title','已核对空任务');assert.equal(starts,2);
+  page.once('dialog',async d=>{assert(d.message().includes('qa-upload'));await d.dismiss()});
+  await click('start');assert.equal(starts,2,'dismissed confirmation transmitted');
+  page.once('dialog',async d=>{assert(d.message().includes('qa-upload'));await d.accept()});
+  await click('start');await text('title','上传完成');await text('detail','VALID');
+  assert.equal(starts,3);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  await capture('adopt-complete');console.log('PASS browser: empty task read-only check, explicit ID confirmation, cancel, adoption, no duplicate build creation, VALID.');
+  await click('exitApp');assert.equal(await finished,0);return
+ }
+ await click('lookup');await text('title','等待核对');assert.equal(starts,1);
  discard=true;await get('start').dblclick({timeout:3000});await text('title','正在上传');assert.equal(starts,2,'duplicate request');
  await text('detail','2 / 2');await capture('upload');await click('stop');await text('title','已取消');await text('start','重新核对');
  await click('start');await text('title','可以接续原任务');await capture('resume');

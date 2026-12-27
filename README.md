@@ -2,9 +2,9 @@
 
 本项目以 [MIT License](LICENSE) 许可发布自有代码；第三方许可见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。源码及 Windows 二进制预览版均已公开。新版二进制仍属预览版，请按 [BUILD.md](BUILD.md) 自行构建或使用下方预览版。
 
-> 1.1.2 修复个人 API 密钥 12 位 Key ID 与 ApiKey_ 文件名的兼容性，保留 1.1.1 IPA 图标预览。1.1.0 已通过实体 Windows x64 启动、文件选择与开发签名拦截；新版仍需实体复测，真实 Apple 上传以及 Authenticode 签名仍待验收。见 [验收记录](VALIDATION.md)。
+> 1.1.3 新增等待上传空任务的只读核对和显式安全接续；保留个人密钥 12 位兼容性及 IPA 图标。1.1.0 已通过实体 Windows x64 启动、文件选择与开发签名拦截；新版仍需实体复测，真实 Apple 上传以及 Authenticode 签名仍待验收。见 [验收记录](VALIDATION.md)。
 
-# IPA 上传助手 1.1.2
+# IPA 上传助手 1.1.3
 
 适用于 Windows 10 / 11 的 64 位电脑。将已用 App Store 分发方式签名的 iOS IPA 上传至 App Store Connect。工具不改签、不自动分发给测试人员、不提交审核、不发布。
 
@@ -20,16 +20,16 @@
 
 ## Windows 下载（预览版）
 
-[全部下载（GitHub Releases）](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.2-windows-preview)
+[全部下载（GitHub Releases）](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.3-windows-preview)
 
 | Windows 架构 | 便携 ZIP（推荐，含说明和许可） | 直接下载 EXE |
 | --- | --- | --- |
-| x64（Intel / AMD） | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-x64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-x64.exe) |
-| ARM64 | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-ARM64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-ARM64.exe) |
+| x64（Intel / AMD） | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/IPA-Uploader-1.1.3-Windows-x64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/IPA-Uploader-1.1.3-Windows-x64.exe) |
+| ARM64 | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/IPA-Uploader-1.1.3-Windows-ARM64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/IPA-Uploader-1.1.3-Windows-ARM64.exe) |
 
-[SHA-256 校验清单](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/SHA256SUMS.txt) · [MIT 许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/LICENSE.txt) · [第三方许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/THIRD-PARTY-NOTICES.txt)
+[SHA-256 校验清单](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/SHA256SUMS.txt) · [MIT 许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/LICENSE.txt) · [第三方许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.3-windows-preview/THIRD-PARTY-NOTICES.txt)
 
-发布 EXE 是 macOS 交叉编译产物；Windows CI 原生构建的哈希可能不同。1.1.2 的实体 Windows 运行及 Apple 真实上传尚待验收。未签 Windows Authenticode，请核验来源并保留系统安全防护。
+发布 EXE 是 macOS 交叉编译产物；Windows CI 原生构建的哈希可能不同。1.1.3 的实体 Windows 运行及 Apple 真实上传尚待验收。未签 Windows Authenticode，请核验来源并保留系统安全防护。
 
 [旧版 1.1.0 下载](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview)
 
@@ -84,3 +84,7 @@
 本机检查 ZIP 目录、关键文件、Info.plist、描述文件、主应用 arm64 真机程序及其签名结构。缺少描述文件或大程序的签名区超出读取范围时，请核实警告后再决定是否继续。结构检查无法证明证书链、签名、所有扩展或所有资源有效，最终以 Apple 的校验结果为准。
 
 本地保护上限为 IPA 16 GiB、中央目录 64 MiB、25 万个条目、声明解压总量 64 GiB。超限或非标准结构可能导致预检拒绝。以上数值仅适用于本工具。更多信息见 [Apple 上传指南](https://developer.apple.com/cn/help/app-store-connect/manage-builds/upload-builds/) 和随包 THIRD-PARTY-NOTICES.txt。
+
+### 已存在但未上传的任务
+
+若检测到同构建号任务，先点击「重新核对」。只有 Apple 返回等待上传且完整文件列表为空、本机没有冲突的接续记录时，才会出现「确认接续空任务」。核对任务 ID，确保其他设备没有在上传，再确认继续。不会删除旧任务或接管已登记文件。

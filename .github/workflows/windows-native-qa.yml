@@ -140,6 +140,10 @@ jobs:
           $env:QA_CHROME = $browser
           node qa/smoke.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Windows browser simulation failed' }
+          $env:QA_EXISTING_EMPTY = "1"
+          node qa/smoke.cjs
+          if ($LASTEXITCODE -ne 0) { throw "Empty reservation browser regression failed" }
+          Remove-Item Env:QA_EXISTING_EMPTY -ErrorAction SilentlyContinue
       - name: State validation limits
         if: always()
         shell: pwsh

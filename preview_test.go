@@ -46,7 +46,7 @@ func TestPreview(t *testing.T) {
 	if err := os.WriteFile(invalid, []byte("not an IPA"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	sim := &previewTransport{delay: 90 * time.Millisecond}
+	sim := &previewTransport{delay: 90 * time.Millisecond, created: os.Getenv("QA_EXISTING_EMPTY") == "1"}
 	offline(t, sim)
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {

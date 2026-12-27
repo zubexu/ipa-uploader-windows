@@ -38,7 +38,7 @@ func runScenario(t *testing.T, dir, intent string, calls []responseStep, alter b
 		}
 	}
 	var last Event
-	err := c.Deliver(t.Context(), f, App{ID: "123"}, "1.2.3", "42", func(v Event) { last = v }, Options{dir, intent})
+	err := c.Deliver(t.Context(), f, App{ID: "123"}, "1.2.3", "42", func(v Event) { last = v }, Options{Directory: dir, Intent: intent})
 	return last, err
 }
 func checkRecord(t *testing.T, dir string) receipt {
@@ -214,7 +214,7 @@ func TestCancelBeforeWrite(t *testing.T) {
 				if stage == "creating" && v.Phase == "reserve" && v.UploadID == "" || stage == "registering" && v.Phase == "reserve" && v.UploadID != "" || stage == "commit" && v.Phase == "commit" {
 					cancel()
 				}
-			}, Options{dir, "start"})
+			}, Options{Directory: dir, Intent: "start"})
 			if !errors.Is(e, context.Canceled) {
 				t.Fatal(e)
 			}
@@ -246,5 +246,47 @@ func TestJournalAndLock(t *testing.T) {
 		if _, err := runScenario(t, dir, "start", nil, false); !errors.Is(err, badRecord) {
 			t.Fatal("accepted contradictory record", r.Phase, err)
 		}
+	}
+}
+
+func TestExplicitEmptyReservationAdoption(t *testing.T) {
+	emptyFiles := responseStep{listFiles, 200, `{"data":[]}`}
+	dir := t.TempDir()
+	v, err := runScenario(t, dir, "check", steps(received[:2], []responseStep{emptyFiles}), false)
+	if err != nil || v.Next != "adopt" || v.UploadID != "upload-1" || v.Bytes != 0 {
+		t.Fatal(v, err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, runKey(App{ID: "123"}, "1.2.3", "42")+".json")); !os.IsNotExist(err) {
+		t.Fatal("read-only check wrote receipt", err)
+	}
+	c, f := fixture(t, false, steps(steps(received[:2], []responseStep{emptyFiles}), steps(afterStart[1:], steps([]responseStep{{first, 200, ""}, {second, 200, ""}}, finished)))...)
+	err = c.Deliver(t.Context(), f, App{ID: "123"}, "1.2.3", "42", func(e Event) { v = e }, Options{Directory: dir, Intent: "adopt", ExpectedUpload: "upload-1"})
+	if err != nil || v.Phase != "done" || checkRecord(t, dir).Phase != "done" {
+		t.Fatal(v, err)
+	}
+}
+func TestEmptyReservationAdoptionRejectsChanges(t *testing.T) {
+	for _, tc := range []struct {
+		name, id string
+		calls    []responseStep
+	}{
+		{"wrong ID", "another", received[:1]},
+		{"processing", "upload-1", []responseStep{received[0], {statusPath, 200, processing}}},
+		{"file exists", "upload-1", steps(received[:2], []responseStep{{listFiles, 200, fileList}})},
+		{"incomplete list", "upload-1", steps(received[:2], []responseStep{{listFiles, 200, `{"data":[],"links":{"next":"https://example.invalid"}}`}})},
+		{"missing list", "upload-1", []responseStep{received[0], {statusPath, 200, uploadReply}, {listFiles, 200, `{}`}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			c, f := fixture(t, false, tc.calls...)
+			var v Event
+			err := c.Deliver(t.Context(), f, App{ID: "123"}, "1.2.3", "42", func(e Event) { v = e }, Options{Directory: dir, Intent: "adopt", ExpectedUpload: tc.id})
+			if err != nil || v.Next == "adopt" || v.Phase == "done" {
+				t.Fatal(v, err)
+			}
+			if _, err := os.Stat(filepath.Join(dir, runKey(App{ID: "123"}, "1.2.3", "42")+".json")); !os.IsNotExist(err) {
+				t.Fatal("unexpected receipt", err)
+			}
+		})
 	}
 }

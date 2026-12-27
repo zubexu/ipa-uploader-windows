@@ -42,3 +42,9 @@ GitHub's SHA-256 digests for all eight assets matched the local release files. N
 - Offline Go regression, go vet and Chromium integration passed on macOS Intel using synthetic keys. Individual ApiKey_ 12-character filename inference, personal mode, connection simulation, and rejection of incorrect IDs covered; team 10-character flow retained.
 - The 1.1.1 local icon decoder remains unchanged, and synthetic icon UI test passes.
 - Both Windows architectures cross-built. New native CI and physical-host retesting, genuine Apple authentication and upload, and Authenticode signing remain pending. No owner credentials are included.
+
+## 1.1.3 — Empty reservation recovery
+
+- Local offline Go tests and vet passed. Browser tests passed for original upload/recovery and the pre-existing empty reservation case (check, reject confirmation, confirm, transfer, VALID); no live Apple account used.
+- An explicit action must match the last checked reservation ID. Refuses changed ID, non-awaiting state, nonempty or incomplete file list, and conflicting local receipt. No deletion or automatic duplicate creation.
+- Native CI and real Apple upload still pending.
