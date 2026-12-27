@@ -2,7 +2,7 @@
 
 本仓库初次公开为**源码预览版**，以 [MIT License](LICENSE) 许可发布项目自有代码；第三方许可见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。暂无已验收的 Windows 二进制下载，请按 [BUILD.md](BUILD.md) 自行构建。
 
-> 发布预览：1.1.0 已通过 macOS 离线模拟及交叉编译，尚未验证 Windows 原生运行、实际 Apple 上传；EXE 未 Authenticode 签名。
+> 发布预览：1.1.0 源码已在 Windows x64/ARM64 GitHub 托管虚拟机通过离线回归、原生文件选择框及 EXE 启动检测；x64 浏览器模拟通过。实体 Windows 电脑分发包、真实 Apple 上传以及 Authenticode 签名仍待验收。见 [验收记录](VALIDATION.md)。
 
 # IPA 上传助手 1.1.0
 

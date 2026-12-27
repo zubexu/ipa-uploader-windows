@@ -4,7 +4,7 @@ An independent desktop upload assistant for developers who already have an App S
 
 [中文使用说明](README.md) · [Build and offline QA (中文)](BUILD.md) · [Changelog](CHANGELOG.md)
 
-> **1.1.0 preview status:** the Windows x64 and ARM64 executables have been cross-built; offline automated tests and simulated API/browser flows passed on macOS. Native Windows execution and a real App Store Connect upload have not yet been verified. The executables are not Authenticode-signed. Do not treat the preview as a proven production uploader.
+> **1.1.0 preview status:** native Windows x64 and ARM64 hosted-VM offline tests, builds, file-dialog QA and standalone executable startup smoke passed. x64 synthetic browser integration passed. Physical desktop ZIP validation, ARM64 browser integration, actual App Store Connect upload and Authenticode signing remain unverified. See [validation evidence](VALIDATION.md). Do not treat the preview as a proven production uploader.
 
 ## What it does
 
