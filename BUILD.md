@@ -1,4 +1,4 @@
-# IPA Uploader 1.1.0 构建与离线验收
+# IPA Uploader 1.1.1 构建与离线验收
 
 发行构建使用 Go 1.26.12、darwin/amd64 主机、CGO 关闭、默认 GOAMD64 与 GOARM64。使用源码包内的 vendor 目录和两个 .syso。正式发行程序不需要 Node、Playwright、Python 或额外 DLL。请在解压的源码根目录执行，避免将输出覆盖到旧版目录。
 
@@ -58,7 +58,7 @@ done
 shasum -a 256 out/*.exe
 ```
 
-正式 EXE 中的 1.1.0.0 版本、图标、普通权限清单、长路径和 PerMonitorV2 来自 rsrc_windows_amd64.syso 与 rsrc_windows_arm64.syso。只在修改资源时才需重建。请在原生主机环境准备好 github.com/tc-hib/go-winres v0.3.3 及依赖缓存，然后运行 `go run ./winres/generate.go`。该命令会重写图标和两份资源，缺少缓存时需要另外获取该构建工具。随包许可见 web/licenses.txt。
+正式 EXE 中的 1.1.1.0 版本、图标、普通权限清单、长路径和 PerMonitorV2 来自 rsrc_windows_amd64.syso 与 rsrc_windows_arm64.syso。只在修改资源时才需重建。请在原生主机环境准备好 github.com/tc-hib/go-winres v0.3.3 及依赖缓存，然后运行 `go run ./winres/generate.go`。该命令会重写图标和两份资源，缺少缓存时需要另外获取该构建工具。随包许可见 web/licenses.txt。
 
 ## 浏览器交互回归
 
