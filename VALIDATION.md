@@ -36,3 +36,9 @@ No real Apple account, private key, production IPA, Apple upload or App Review s
 [Windows binary preview](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview) publishes the original reproducible macOS-cross-built x64 and ARM64 executables. Both executables were recovered from the original distributions after ZIP CRC, PE architecture, SHA-256 and a targeted sensitive-marker scan; 63 build/runtime/test inputs match the public source byte-for-byte. Repackaged ZIPs include the exact original executables, MIT license, third-party notices, usage notes and updated checksums.
 
 GitHub's SHA-256 digests for all eight assets matched the local release files. Native CI builds are hash-distinct from these executables, and no physical Windows or actual Apple upload test has been added. The prerelease is not a production acceptance claim.
+
+## 1.1.2 — Individual API key compatibility
+
+- Offline Go regression, go vet and Chromium integration passed on macOS Intel using synthetic keys. Individual ApiKey_ 12-character filename inference, personal mode, connection simulation, and rejection of incorrect IDs covered; team 10-character flow retained.
+- The 1.1.1 local icon decoder remains unchanged, and synthetic icon UI test passes.
+- Both Windows architectures cross-built. New native CI and physical-host retesting, genuine Apple authentication and upload, and Authenticode signing remain pending. No owner credentials are included.

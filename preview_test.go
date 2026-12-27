@@ -90,6 +90,9 @@ func makeFixture(t *testing.T, dir string) (string, asc.Config) {
 	if err = os.WriteFile(cfg.KeyPath, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: b}), 0600); err != nil {
 		t.Fatal(err)
 	}
+	if err = os.WriteFile(filepath.Join(dir, "ApiKey_QA12345678AB.p8"), pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: b}), 0600); err != nil {
+		t.Fatal(err)
+	}
 	return path, cfg
 }
 func offline(t *testing.T, rt *previewTransport) {

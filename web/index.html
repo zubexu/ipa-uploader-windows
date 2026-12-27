@@ -54,7 +54,7 @@
 </section>
 <section class="panel auth">
 <div class="cap"><h2><svg><use href="#key"/></svg>API 密钥</h2><div class="switch" role="group" aria-label="密钥类型"><button id="team" aria-pressed="true">团队</button><button id="personal" aria-pressed="false">个人</button></div></div>
-<div class="field"><label for="keyPath">私钥文件 <span>· .p8</span></label><div class="inline"><input id="keyPath" autocomplete="off" spellcheck="false" placeholder="选择或粘贴 AuthKey_XXXXXXXXXX.p8 路径"><button id="pickKey" class="minor">浏览</button></div></div>
+<div class="field"><label for="keyPath">私钥文件 <span>· .p8</span></label><div class="inline"><input id="keyPath" autocomplete="off" spellcheck="false" placeholder="选择 AuthKey_… 或 ApiKey_… .p8 文件"><button id="pickKey" class="minor">浏览</button></div></div>
 <div class="field"><label for="keyId">Key ID</label><input id="keyId" placeholder="从文件名自动识别，也可手动填写" spellcheck="false" maxlength="32" autocomplete="off"></div>
 <div class="field" id="issuerGroup"><label for="issuer">Issuer ID</label><input id="issuer" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" maxlength="80"></div>
 <p id="personalHint" hidden>个人密钥使用你自己的 App 访问权限，无需填写 Issuer ID。</p>
@@ -78,13 +78,13 @@
 <button id="nextFile" class="minor" hidden>选择其他 IPA</button>
 <button id="stop" class="minor" hidden>取消上传</button></div>
 </section>
-<footer><span><svg><use href="#shield"/></svg>私钥仅在本机读取，上传不会自动提审或发布。</span><small>v1.1.1</small></footer>
+<footer><span><svg><use href="#shield"/></svg>私钥仅在本机读取，上传不会自动提审或发布。</span><small>v1.1.2</small></footer>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="cap"><h2 id="guideTitle">首次使用</h2><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
 <ol>
 <li><b>准备发布版 IPA</b><p>选择面向 App Store Connect 导出的 iOS 包。开发、Ad Hoc 和企业包不能上传。也可以将 IPA 拖到 Windows 程序图标上启动。</p></li>
-<li><b>准备 App Store Connect API 密钥</b><p>在 <a href="https://appstoreconnect.apple.com/access/integrations/api" rel="noopener noreferrer" target="_blank">用户和访问 → 集成</a> 获取团队密钥，或在个人资料页生成个人密钥。密钥需有目标 App 的上传权限。团队密钥还需填写 Issuer ID，区别于 Team ID。</p><p>使用对应的 .p8 文件和 Key ID。签名用的 .p12、推送密钥和 Apple 账户密码均不能替代上传密钥。</p></li>
+<li><b>准备 App Store Connect API 密钥</b><p>在 <a href="https://appstoreconnect.apple.com/access/integrations/api" rel="noopener noreferrer" target="_blank">用户和访问 → 集成</a> 获取团队密钥，或在个人资料页生成个人密钥。密钥需有目标 App 的上传权限。团队密钥还需填写 Issuer ID，区别于 Team ID。</p><p>使用对应的 .p8 文件和 Key ID（团队常见 10 位，个人常见 12 位）。签名用的 .p12、推送密钥和 Apple 账户密码均不能替代上传密钥。</p></li>
 <li><b>测试连接与临时配置</b><p>测试只读取 App 列表。点击“本次记住”后，本次程序运行期间可复用密钥路径与 ID。退出后需重新选择。清除操作不会删除私钥文件。</p></li>
 <li><b>点击一键上传</b><p>先在 App Store Connect 创建同包名的 App 记录，并使用新的构建号。上传时请保持工具运行。提交后可停止等待，在 TestFlight 中查看苹果处理结果。发送进度达到 100% 后，还须等待苹果处理。</p></li>
 <li><b>中断后先核对状态</b><p>重新选择同名原包，点击“仅查状态”。系统会核对应用、版本、构建号和本机记录。只有出现“继续原任务”且你点击后，才会在已核对的分片边界继续传输。若提交结果未知，请勿更换设备重复上传。</p></li></ol>

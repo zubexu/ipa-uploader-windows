@@ -2,9 +2,9 @@
 
 本项目以 [MIT License](LICENSE) 许可发布自有代码；第三方许可见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。源码及 Windows 二进制预览版均已公开。新版二进制仍属预览版，请按 [BUILD.md](BUILD.md) 自行构建或使用下方预览版。
 
-> 1.1.1 新增 IPA 主应用图标预览（标准 PNG / Apple CgBI）。1.1.0 已通过实体 Windows x64 启动、文件选择与开发签名拦截；新版仍需实体复测，真实 Apple 上传以及 Authenticode 签名仍待验收。见 [验收记录](VALIDATION.md)。
+> 1.1.2 修复个人 API 密钥 12 位 Key ID 与 ApiKey_ 文件名的兼容性，保留 1.1.1 IPA 图标预览。1.1.0 已通过实体 Windows x64 启动、文件选择与开发签名拦截；新版仍需实体复测，真实 Apple 上传以及 Authenticode 签名仍待验收。见 [验收记录](VALIDATION.md)。
 
-# IPA 上传助手 1.1.1
+# IPA 上传助手 1.1.2
 
 适用于 Windows 10 / 11 的 64 位电脑。将已用 App Store 分发方式签名的 iOS IPA 上传至 App Store Connect。工具不改签、不自动分发给测试人员、不提交审核、不发布。
 
@@ -20,16 +20,16 @@
 
 ## Windows 下载（预览版）
 
-[全部下载（GitHub Releases）](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.1-windows-preview)
+[全部下载（GitHub Releases）](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.2-windows-preview)
 
 | Windows 架构 | 便携 ZIP（推荐，含说明和许可） | 直接下载 EXE |
 | --- | --- | --- |
-| x64（Intel / AMD） | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/IPA-Uploader-1.1.1-Windows-x64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/IPA-Uploader-1.1.1-Windows-x64.exe) |
-| ARM64 | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/IPA-Uploader-1.1.1-Windows-ARM64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/IPA-Uploader-1.1.1-Windows-ARM64.exe) |
+| x64（Intel / AMD） | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-x64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-x64.exe) |
+| ARM64 | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-ARM64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-ARM64.exe) |
 
-[SHA-256 校验清单](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/SHA256SUMS.txt) · [MIT 许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/LICENSE.txt) · [第三方许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/THIRD-PARTY-NOTICES.txt)
+[SHA-256 校验清单](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/SHA256SUMS.txt) · [MIT 许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/LICENSE.txt) · [第三方许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/THIRD-PARTY-NOTICES.txt)
 
-发布 EXE 是 macOS 交叉编译产物；Windows CI 原生构建的哈希可能不同。1.1.1 的实体 Windows 运行及 Apple 真实上传尚待验收。未签 Windows Authenticode，请核验来源并保留系统安全防护。
+发布 EXE 是 macOS 交叉编译产物；Windows CI 原生构建的哈希可能不同。1.1.2 的实体 Windows 运行及 Apple 真实上传尚待验收。未签 Windows Authenticode，请核验来源并保留系统安全防护。
 
 [旧版 1.1.0 下载](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview)
 
@@ -38,7 +38,7 @@
 1. Intel、AMD 电脑下载 Windows-x64，Windows on ARM 电脑下载 Windows-ARM64。可在“设置 → 系统 → 系统信息”查看系统类型。先对照同版本的 SHA256 清单核验压缩包，再解压到本机新目录，保留旧版。
 2. 双击目录中唯一的 IPA-Uploader 开头的 EXE。程序以普通用户权限启动，在默认浏览器里打开 127.0.0.1 随机端口的本机界面。建议使用新版 Edge 或 Chrome。无需安装 Go、Python、iTunes 或额外运行库。本版 EXE 没有 Authenticode 数字签名，系统可能提示未知发布者。请按组织安全策略核验来源，勿关闭系统防护。
 3. 在“选择 IPA 文件”中选包，也可以粘贴完整路径，或把 IPA 拖到 EXE 图标上打开。核对应用图标（可解析时显示）、包名、版本、构建号和分发类型。请用面向 App Store Connect 导出的发布包。用于指定 UDID 安装的 Ad Hoc 包、开发包和企业包均不适用。
-4. 目标 App 应已在 App Store Connect 中建立同包名记录，所用密钥要有此 App 的上传权限。选择 API 私钥后核对 10 位 Key ID。只有团队密钥需要填写带连字符的 36 位 Issuer ID。它与 Team ID 不同。
+4. 目标 App 应已在 App Store Connect 中建立同包名记录，所用密钥要有此 App 的上传权限。选择 API 私钥后核对页面显示的 Key ID（团队通常 10 位，个人通常 12 位，兼容 10 位个人密钥）。只有团队密钥需要填写带连字符的 36 位 Issuer ID。它与 Team ID 不同。
 5. 点击“测试连接”检查读取权限与 App 匹配。成功后再点“一键上传”。连接测试无法证明有写入权限。上传途中请保持工具运行、网络连通，避免移动或修改文件。
 6. 等待苹果处理结果。可通过“查看构建版本”前往 TestFlight 核实。完成后点右上角“退出”。若直接关闭标签页，正在执行的任务可能继续运行。没有活动任务、文件框及页面请求约四分钟后，程序自动退出。
 
@@ -48,7 +48,7 @@
 
 1. 登录 [App Store Connect](https://appstoreconnect.apple.com/)。
 2. 若「编辑个人资料」中没有个人 API 密钥入口，先前往 [用户和访问 → 集成 → App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api)。如果显示「请求访问」，由账户持有人阅读并同意 Apple 的条款，提交 API 访问请求，等待获批。
-3. 获批后，个人密钥：点击右上角姓名 → 编辑个人资料 → Individual API Key（个人 API 密钥）→ 生成并下载。记录对应 Key ID，在本工具选「个人」，无需 Issuer ID。若仍无入口，请确认用户具有生成个人 API 密钥的权限。
+3. 获批后，个人密钥：点击右上角姓名 → 编辑个人资料 → Individual API Key（个人 API 密钥）→ 生成并下载。记录对应 Key ID（例如 ApiKey_ 后的 12 位），在本工具选「个人」，无需 Issuer ID。若仍无入口，请确认用户具有生成个人 API 密钥的权限。
 4. 团队密钥：在上述集成页的团队密钥（Team Keys）创建具备上传所需权限的密钥，记录 Key ID、Issuer ID，并选择本工具的「团队」模式。
 5. 私钥 `.p8` 仅可下载一次，保存在受保护的本地目录；不要发给他人、提交 GitHub 或公开截图。已有密钥不应随意撤销；若丢失或泄露，请依据 Apple 指南处理。
 

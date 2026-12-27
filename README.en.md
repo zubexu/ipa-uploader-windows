@@ -4,7 +4,7 @@ An independent desktop upload assistant for developers who already have an App S
 
 [中文使用说明](README.md) · [Build and offline QA (中文)](BUILD.md) · [Changelog](CHANGELOG.md)
 
-> **1.1.1 preview:** added local IPA primary app icon display (standard PNG and Apple CgBI PNG). The previous 1.1.0 distribution passed physical Windows x64 launch, file picking and development-signature rejection. This new version still needs physical-host retesting. Actual App Store Connect upload and Authenticode signing remain unverified. See [validation evidence](VALIDATION.md).
+> **1.1.2 preview:** fixes 12-character individual API key IDs and ApiKey_ filenames, retaining local IPA icon display from 1.1.1. The previous 1.1.0 distribution passed physical Windows x64 launch, file picking and development-signature rejection. This new version still needs physical-host retesting. Actual App Store Connect upload and Authenticode signing remain unverified. See [validation evidence](VALIDATION.md).
 
 ## UI preview
 
@@ -24,16 +24,16 @@ The application does not build, sign, resign, submit for review, release, or dis
 
 ## Windows downloads (pre-release)
 
-[All release assets](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.1-windows-preview)
+[All release assets](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.2-windows-preview)
 
 | Windows architecture | Portable ZIP (recommended; includes licenses) | Standalone EXE |
 | --- | --- | --- |
-| x64 (Intel / AMD) | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/IPA-Uploader-1.1.1-Windows-x64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/IPA-Uploader-1.1.1-Windows-x64.exe) |
-| ARM64 | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/IPA-Uploader-1.1.1-Windows-ARM64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/IPA-Uploader-1.1.1-Windows-ARM64.exe) |
+| x64 (Intel / AMD) | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-x64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-x64.exe) |
+| ARM64 | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-ARM64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/IPA-Uploader-1.1.2-Windows-ARM64.exe) |
 
-[SHA-256 checksums](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/SHA256SUMS.txt) · [MIT license](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/LICENSE.txt) · [Third-party notices](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.1-windows-preview/THIRD-PARTY-NOTICES.txt)
+[SHA-256 checksums](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/SHA256SUMS.txt) · [MIT license](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/LICENSE.txt) · [Third-party notices](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.2-windows-preview/THIRD-PARTY-NOTICES.txt)
 
-The distribution binaries are macOS cross-builds and may differ in hash from native CI builds. Physical-host testing of 1.1.1, actual Apple upload, and Authenticode signing remain unverified. Verify origin and hash and keep Windows protections enabled.
+The distribution binaries are macOS cross-builds and may differ in hash from native CI builds. Physical-host testing of 1.1.2, actual Apple upload, and Authenticode signing remain unverified. Verify origin and hash and keep Windows protections enabled.
 
 [Previous release 1.1.0](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview)
 
@@ -56,7 +56,7 @@ An App Store Connect API key is required, not an Apple Developer push key, devel
 
 1. Sign in to [App Store Connect](https://appstoreconnect.apple.com/).
 2. If your profile has no Individual API Key section, open [Users and Access → Integrations → App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api). When **Request Access** appears, the Account Holder must review and accept Apple's terms, submit the request, and wait for approval.
-3. After approval, for an individual key, open the account menu → Edit Profile → Individual API Key, generate and download the key, and record its Key ID. Select **Individual** in the uploader; no Issuer ID is needed. If the option is still absent, check the user's permission to generate individual keys.
+3. After approval, for an individual key, open the account menu → Edit Profile → Individual API Key, generate and download the key, and record its Key ID (typically 12 characters, e.g. after ApiKey_; 10-character individual IDs remain supported). Select **Individual** in the uploader; no Issuer ID is needed. If the option is still absent, check the user's permission to generate individual keys.
 4. For a team key, use Team Keys in Integrations; select a role with the required upload permissions, record Key ID and Issuer ID, and choose **Team** in the uploader.
 5. Apple permits downloading each private `.p8` key only once. Store it securely, never share it or commit it. Do not revoke an existing key indiscriminately; follow Apple's guidance if a key is lost or compromised.
 

@@ -20,16 +20,16 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "1.1.1.1",
-          "product_version": "1.1.1.1"
+          "file_version": "1.1.2.1",
+          "product_version": "1.1.2.1"
         },
         "info": {
           "0804": {
             "FileDescription": "IPA 上传助手",
-            "FileVersion": "1.1.1",
+            "FileVersion": "1.1.2",
             "InternalName": "IPAUploader",
             "ProductName": "IPA Uploader",
-            "ProductVersion": "1.1.1"
+            "ProductVersion": "1.1.2"
           }
         }
       }

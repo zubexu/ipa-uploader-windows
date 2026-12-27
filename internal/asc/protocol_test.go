@@ -133,6 +133,7 @@ func fixture(t *testing.T, individual bool, steps ...responseStep) (*Client, *os
 	cfg := Config{KeyID: "FOO1234567", Issuer: "11111111-2222-3333-4444-555555555555", KeyPath: filepath.Join(dir, "本地.p8"), Individual: individual}
 	if individual {
 		cfg.Issuer = ""
+		cfg.KeyID = "FOO1234567AB"
 	}
 	if err = os.WriteFile(cfg.KeyPath, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}), 0600); err != nil {
 		t.Fatal(err)

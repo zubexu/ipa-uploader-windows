@@ -40,15 +40,20 @@ type Client struct {
 }
 type obj = map[string]any
 
-var keyFormat = regexp.MustCompile(`^[A-Za-z0-9]{10}$`)
+var teamKeyFormat = regexp.MustCompile(`^[A-Za-z0-9]{10}$`)
+var individualKeyFormat = regexp.MustCompile(`^[A-Za-z0-9]{10}([A-Za-z0-9]{2})?$`)
 var issuerFormat = regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 var idFormat = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,200}$`)
 var appID = regexp.MustCompile(`^[0-9]{1,32}$`)
 var lookupBundle = regexp.MustCompile(`^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*$`)
 
 func New(cfg Config) (*Client, error) {
-	if !keyFormat.MatchString(cfg.KeyID) {
-		return nil, errors.New("Key ID 应为 Apple 提供的 10 位字母或数字。")
+	if cfg.Individual {
+		if !individualKeyFormat.MatchString(cfg.KeyID) {
+			return nil, errors.New("个人密钥 Key ID 应为 Apple 提供的 12 位（兼容 10 位）字母或数字。")
+		}
+	} else if !teamKeyFormat.MatchString(cfg.KeyID) {
+		return nil, errors.New("团队密钥 Key ID 应为 10 位字母或数字。若使用 12 位个人密钥，请选择个人模式。")
 	}
 	if !cfg.Individual && !issuerFormat.MatchString(cfg.Issuer) {
 		return nil, errors.New("团队密钥需要 36 位 Issuer ID，包含连字符。请勿填写 Team ID。")

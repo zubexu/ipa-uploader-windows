@@ -69,8 +69,12 @@ function changed(){
  note('authMsg');if(!taskActive&&!lastTask&&data)idle();
 }
 function inferID(){
- const m=cfg().keyPath.match(/(?:^|[\\/])AuthKey_([a-z0-9]{10})\.p8$/i)
- if(m)$('keyId').value=m[1];else if(autoID===$('keyId').value)$('keyId').value='';autoID=m?m[1]:'';
+ const m=cfg().keyPath.match(/(?:^|[\\/])(AuthKey|ApiKey)_([a-z0-9]{10}(?:[a-z0-9]{2})?)\.p8$/i)
+ if(m){
+  if(m[1].toLowerCase()==='apikey'||m[2].length===12)toggle(true);
+  $('keyId').value=m[2];
+ }else if(autoID===$('keyId').value)$('keyId').value='';
+ autoID=m?m[2]:'';
 }
 function render(i){
  $('choose').hidden=true;$('fileArea').hidden=false;
@@ -119,7 +123,7 @@ async function pick(kind){
 function validate(){
  const c=cfg();
  const errors=[['keyPath',!c.keyPath.toLowerCase().endsWith('.p8'),'请选择 App Store Connect API 的 .p8 文件。'],
- ['keyId',!/^[a-z0-9]{10}$/i.test(c.keyId),'请填写 10 位 Key ID。'],
+ ['keyId',!(personal?/^[a-z0-9]{10}(?:[a-z0-9]{2})?$/i:/^[a-z0-9]{10}$/i).test(c.keyId),personal?'请填写个人密钥的 12 位 Key ID（兼容 10 位）。':'请填写团队密钥的 10 位 Key ID；12 位个人密钥请选择个人模式。'],
  ['issuer',!personal&&!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(c.issuer),'请填写包含连字符的 36 位 Issuer ID。']];
  for(const [field,error,text] of errors)if(error){note('authMsg',text,'error');$(field).focus();return false}
  return true;
