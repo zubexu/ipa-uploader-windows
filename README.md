@@ -8,6 +8,8 @@
 
 适用于 Windows 10 / 11 的 64 位电脑。将已用 App Store 分发方式签名的 iOS IPA 上传至 App Store Connect。工具不改签、不自动分发给测试人员、不提交审核、不发布。
 
+需要在 Windows 上处理 IPA 重签名或 USB 安装？可查看独立项目 [IPA Signer for Windows](https://github.com/zubexu/ipa-signer-windows)。请使用合法授权的证书和描述文件；该项目尚未完成实体 Windows 真机验收，不等同于本上传工具的功能。
+
 ## Windows 下载（预览版）
 
 [全部下载（GitHub Releases）](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview)
