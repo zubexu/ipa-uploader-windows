@@ -1,0 +1,113 @@
+name: Windows native offline QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'vendor/**'
+      - 'web/**'
+      - 'winres/**'
+      - '*.syso'
+      - 'qa/**'
+      - 'qa_windows/**'
+      - '.github/workflows/windows-native-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-native-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: Native Windows ${{ matrix.goarch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            goarch: amd64
+          - runner: windows-11-arm
+            goarch: arm64
+    env:
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+      GOFLAGS: '-buildvcs=false'
+      CGO_ENABLED: '0'
+    steps:
+      - name: Check out public source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Verify native runner architecture
+        shell: pwsh
+        run: |
+          go version
+          $os = (go env GOOS).Trim()
+          $arch = (go env GOARCH).Trim()
+          $hostArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+          Write-Output "GOOS=$os GOARCH=$arch OSArchitecture=$hostArch"
+          if ($os -ne 'windows' -or $arch -ne '${{ matrix.goarch }}') { throw 'Unexpected native Go target' }
+          if ($arch -eq 'arm64' -and $hostArch -ne 'Arm64') { throw 'Not a native ARM64 Windows host' }
+          if ($arch -eq 'amd64' -and $hostArch -ne 'X64') { throw 'Not a native x64 Windows host' }
+      - name: Run offline unit and integration tests on Windows
+        shell: pwsh
+        run: |
+          Remove-Item Env:SHIPIPA_PREVIEW, Env:SHIPIPA_READY, Env:SHIPIPA_NATIVE_QA, Env:SHIPIPA_TEST_LOCK_TASK, Env:SHIPIPA_TEST_LOCK_MODE -ErrorAction SilentlyContinue
+          go test -mod=vendor -count=1 -v -cover -timeout=180s ./...
+          if ($LASTEXITCODE -ne 0) { throw 'Native Windows regression failed' }
+      - name: Vet and build an executable without publishing binaries
+        shell: pwsh
+        run: |
+          go vet -mod=vendor ./...
+          if ($LASTEXITCODE -ne 0) { throw 'vet failed' }
+          $out = Join-Path $env:RUNNER_TEMP 'IPA-Uploader.exe'
+          go build -mod=vendor -trimpath -buildvcs=false -ldflags='-s -w -H=windowsgui -buildid=' -o $out .
+          if ($LASTEXITCODE -ne 0) { throw 'native build failed' }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $out
+      - name: Native Windows file-dialog QA (only interactive runner)
+        shell: pwsh
+        run: |
+          if (-not [Environment]::UserInteractive) {
+            Write-Warning 'SKIP TestNativePicker: runner has no interactive desktop; a real desktop test is still required.'
+            exit 0
+          }
+          $env:SHIPIPA_NATIVE_QA = '1'
+          go test -mod=vendor -count=1 -v -timeout=90s -run '^TestNativePicker$' ./qa_windows
+          if ($LASTEXITCODE -ne 0) { throw 'Native picker test failed on interactive runner' }
+      - name: Headless browser integration (x64 runner)
+        if: matrix.goarch == 'amd64'
+        shell: pwsh
+        run: |
+          $qaDir = Join-Path $env:RUNNER_TEMP 'ipa-uploader-qa-node'
+          node --version
+          npm install --prefix $qaDir --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          if ($LASTEXITCODE -ne 0) { throw 'Playwright setup failed' }
+          $env:NODE_PATH = Join-Path $qaDir 'node_modules'
+          $browsers = @(
+            (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
+            (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
+            (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
+          )
+          $browser = $browsers | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $browser) { throw 'No installed Chrome or Edge browser on the runner' }
+          $env:QA_CHROME = $browser
+          node qa/smoke.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Windows browser simulation failed' }
+      - name: State validation limits
+        if: always()
+        shell: pwsh
+        run: |
+          Write-Output 'No real Apple account, private key, production IPA, TestFlight upload, or Authenticode signing was used.'
+          Write-Output 'Hosted Windows VM evidence is not equivalent to every physical Windows desktop. Skipped tests remain unverified.'
