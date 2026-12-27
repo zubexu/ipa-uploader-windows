@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>IPA 上传助手</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><path d="M14 14a6 6 0 1 0-4-4L3 17v4h4v-3h3v-2l2-2z"/><path d="M16 8h.01"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle r="9" cx="12" cy="12"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 2m0 3h.01"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zm0 0 9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6-13 5 5-5 5M8 12h13"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5z"/><path d="m8.5 11.5 2.5 2.6 4.8-4.9"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M12 6H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7M14 3h7v7M10 14 21 3"/></symbol>
+</svg>
+<header><div class="wrap navbar">
+<div class="brand"><img src="/icon.png" alt="" width="36" height="36"><b>IPA 上传助手</b><span>App Store Connect</span></div>
+<nav><button id="help"><svg><use href="#question"/></svg>使用指南</button><button id="exitApp"><svg><use href="#exit"/></svg>退出</button></nav>
+</div></header>
+<main class="wrap" id="main">
+<div class="hero"><h1>上传构建版本</h1><span class="local" id="local">本机运行</span></div>
+<div class="columns">
+<section class="panel package">
+<div class="cap"><h2><svg><use href="#box"/></svg>安装包</h2><button id="manual" class="link">粘贴路径</button></div>
+<button id="choose" class="fileZone">
+<svg class="art" viewBox="0 0 156 116" aria-hidden="true">
+<defs>
+<linearGradient id="doc" x2=".45" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9e7ff"/></linearGradient>
+<linearGradient id="tab" x2="1" y2="1"><stop stop-color="#4385fa"/><stop offset="1" stop-color="#1845c9"/></linearGradient>
+</defs>
+<g fill="none" stroke="#adcbff" stroke-width="2.2" stroke-linecap="round"><path d="M19 59h10m-5-5v10m99-36h9m-4.5-4.5v9M122 84h5m-2.5-2.5v5"/><circle cx="36" cy="25" r="3.5"/></g>
+<g transform="rotate(10 80 58)"><rect x="52" y="16" width="66" height="84" rx="11" fill="#adccff"/></g>
+<path d="M49 10h37l22 22v58q0 10-10 10H49q-10 0-10-10V20q0-10 10-10Z" fill="url(#doc)" stroke="#86aef5" stroke-width="1.6"/>
+<path d="M86 10v14q0 8 8 8h14" fill="#b8d4ff" stroke="#86aef5" stroke-width="1.6"/>
+<rect x="30" y="48" width="60" height="34" rx="8" fill="url(#tab)"/>
+<g stroke="white" fill="none" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M44 58v14m9 0V58h5a4 4 0 0 1 0 8h-5m14 6 6-14 6 14m-9-5h6"/></g>
+<circle cx="100" cy="87" r="19" fill="#2354da" stroke="white" stroke-width="4"/><path d="M100 95V79m-7 7 7-7 7 7" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<strong>选择 IPA 文件</strong><span>请选择用 App Store 分发证书签名的安装包</span>
+</button>
+<div id="fileArea" hidden>
+<div class="filebar"><div class="filemark">IPA</div><div class="filename"><b id="filename"></b><small id="size"></small></div><button class="link" id="replace">更换</button></div>
+<dl id="facts"></dl>
+<div role="status" id="fileMessage" hidden></div>
+</div>
+<form id="pathForm" hidden><input id="path" placeholder="粘贴 .ipa 文件完整路径" aria-label="IPA 文件完整路径" autocomplete="off" spellcheck="false"><button class="minor">检查</button></form>
+</section>
+<section class="panel auth">
+<div class="cap"><h2><svg><use href="#key"/></svg>API 密钥</h2><div class="switch" role="group" aria-label="密钥类型"><button id="team" aria-pressed="true">团队</button><button id="personal" aria-pressed="false">个人</button></div></div>
+<div class="field"><label for="keyPath">私钥文件 <span>· .p8</span></label><div class="inline"><input id="keyPath" autocomplete="off" spellcheck="false" placeholder="选择或粘贴 AuthKey_XXXXXXXXXX.p8 路径"><button id="pickKey" class="minor">浏览</button></div></div>
+<div class="field"><label for="keyId">Key ID</label><input id="keyId" placeholder="从文件名自动识别，也可手动填写" spellcheck="false" maxlength="32" autocomplete="off"></div>
+<div class="field" id="issuerGroup"><label for="issuer">Issuer ID</label><input id="issuer" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" maxlength="80"></div>
+<p id="personalHint" hidden>个人密钥使用你自己的 App 访问权限，无需填写 Issuer ID。</p>
+<div class="authActions"><button class="link" id="test">测试连接</button><span></span><button id="forget" class="link subtle" hidden>清除</button><button class="minor" id="save">本次记住</button></div>
+<div id="authMsg" role="status" hidden></div>
+</section>
+</div>
+<section class="panel action">
+<div class="summary">
+<div id="status" aria-live="polite">
+<strong id="title">等待选择安装包</strong>
+<p id="detail">上传到 App Store Connect 后，可在 TestFlight 中查看。</p>
+</div>
+<div class="track" hidden id="track"><div><small id="amount"></small><b id="percent"></b></div><progress id="bar" aria-label="当前发送进度" max="100" value="0"></progress></div>
+<div id="more" hidden><span id="identifier"></span><span id="uploadID" hidden></span> <a id="openApp" target="_blank" rel="noopener noreferrer">查看构建版本 <svg><use href="#link"/></svg></a></div>
+</div>
+<div class="commands">
+<button class="minor" hidden id="reconnect">重新连接</button>
+<button class="link" hidden id="lookup">仅查状态</button>
+<button id="start" class="primary"><svg><use href="#upload"/></svg><span>一键上传</span></button>
+<button id="nextFile" class="minor" hidden>选择其他 IPA</button>
+<button id="stop" class="minor" hidden>取消上传</button></div>
+</section>
+<footer><span><svg><use href="#shield"/></svg>私钥仅在本机读取，上传不会自动提审或发布。</span><small>v1.1.0</small></footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="cap"><h2 id="guideTitle">首次使用</h2><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+<ol>
+<li><b>准备发布版 IPA</b><p>选择面向 App Store Connect 导出的 iOS 包。开发、Ad Hoc 和企业包不能上传。也可以将 IPA 拖到 Windows 程序图标上启动。</p></li>
+<li><b>准备 App Store Connect API 密钥</b><p>在 <a href="https://appstoreconnect.apple.com/access/integrations/api" rel="noopener noreferrer" target="_blank">用户和访问 → 集成</a> 获取团队密钥，或在个人资料页生成个人密钥。密钥需有目标 App 的上传权限。团队密钥还需填写 Issuer ID，区别于 Team ID。</p><p>使用对应的 .p8 文件和 Key ID。签名用的 .p12、推送密钥和 Apple 账户密码均不能替代上传密钥。</p></li>
+<li><b>测试连接与临时配置</b><p>测试只读取 App 列表。点击“本次记住”后，本次程序运行期间可复用密钥路径与 ID。退出后需重新选择。清除操作不会删除私钥文件。</p></li>
+<li><b>点击一键上传</b><p>先在 App Store Connect 创建同包名的 App 记录，并使用新的构建号。上传时请保持工具运行。提交后可停止等待，在 TestFlight 中查看苹果处理结果。发送进度达到 100% 后，还须等待苹果处理。</p></li>
+<li><b>中断后先核对状态</b><p>重新选择同名原包，点击“仅查状态”。系统会核对应用、版本、构建号和本机记录。只有出现“继续原任务”且你点击后，才会在已核对的分片边界继续传输。若提交结果未知，请勿更换设备重复上传。</p></li></ol>
+<div class="references"><a href="https://developer.apple.com/cn/help/app-store-connect/manage-builds/upload-builds/" rel="noopener noreferrer" target="_blank">苹果上传指南</a><a href="/licenses.txt" target="_blank" rel="noopener noreferrer">开源许可</a></div>
+</dialog>
+</body></html>

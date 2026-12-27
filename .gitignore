@@ -1,0 +1,28 @@
+# Credentials and app packages (fixtures should be generated, not committed)
+*.p8
+*.p12
+*.pfx
+*.key
+*.pem
+*.cer
+*.mobileprovision
+*.ipa
+*.jwt
+.env
+.env.*
+!.env.example
+settings.json
+receipts-v1/
+*.log
+
+# Local/build artifacts
+.DS_Store
+/out/
+/dist/
+/build/
+/node_modules/
+/playwright-report/
+/test-results/
+*.exe
+*.test
+*.prof
