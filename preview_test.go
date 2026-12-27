@@ -13,6 +13,9 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"image"
+	"image/color"
+	"image/png"
 	"io"
 	"net"
 	"net/http"
@@ -224,7 +227,7 @@ func previewArchive(t *testing.T, path string) {
 		}
 	}
 	plistData := func(v obj) []byte { b, err := plist.Marshal(v, plist.XMLFormat); check(err); return b }
-	info := plistData(obj{"CFBundleIdentifier": "org.example.orbit", "CFBundleDisplayName": "星轨 · 模拟测试", "CFBundleVersion": "42", "CFBundleShortVersionString": "1.2.3", "CFBundleExecutable": "Orbit"})
+	info := plistData(obj{"CFBundleIdentifier": "org.example.orbit", "CFBundleDisplayName": "星轨 · 模拟测试", "CFBundleVersion": "42", "CFBundleShortVersionString": "1.2.3", "CFBundleExecutable": "Orbit", "CFBundleIcons": obj{"CFBundlePrimaryIcon": obj{"CFBundleIconFiles": []string{"AppIcon60x60"}}}})
 	profile := plistData(obj{"ExpirationDate": time.Now().UTC().AddDate(1, 0, 0), "TeamIdentifier": []string{"TESTTEAM01"}, "Entitlements": obj{"application-identifier": "TESTTEAM01.org.example.orbit", "get-task-allow": false, "beta-reports-active": true}})
 	type content struct {
 		Type asn1.ObjectIdentifier
@@ -254,7 +257,15 @@ func previewArchive(t *testing.T, path string) {
 	file, err := os.Create(path)
 	check(err)
 	z := zip.NewWriter(file)
-	for name, data := range map[string][]byte{"Info.plist": info, "embedded.mobileprovision": cms, "_CodeSignature/CodeResources": plistData(obj{"files2": obj{}}), "Orbit": exe, "sample.dat": make([]byte, 3<<20)} {
+	icon := image.NewNRGBA(image.Rect(0, 0, 120, 120))
+	for y := 0; y < 120; y++ {
+		for x := 0; x < 120; x++ {
+			icon.SetNRGBA(x, y, color.NRGBA{30, 128, 210, 255})
+		}
+	}
+	var iconPNG bytes.Buffer
+	check(png.Encode(&iconPNG, icon))
+	for name, data := range map[string][]byte{"AppIcon60x60@2x.png": iconPNG.Bytes(), "Info.plist": info, "embedded.mobileprovision": cms, "_CodeSignature/CodeResources": plistData(obj{"files2": obj{}}), "Orbit": exe, "sample.dat": make([]byte, 3<<20)} {
 		entry, err := z.CreateHeader(&zip.FileHeader{Name: "Payload/Orbit.app/" + name, Method: zip.Store})
 		check(err)
 		_, err = entry.Write(data)

@@ -74,6 +74,13 @@ function inferID(){
 }
 function render(i){
  $('choose').hidden=true;$('fileArea').hidden=false;
+ const icon=$('appIcon'), fallback=$('filemark');
+ icon.hidden=true;fallback.hidden=false;icon.removeAttribute('src');
+ if(typeof i.iconPng==='string' && i.iconPng.length<2800000 && /^[A-Za-z0-9+/]+={0,2}$/.test(i.iconPng)){
+  icon.onload=()=>{icon.hidden=false;fallback.hidden=true};
+  icon.onerror=()=>{icon.hidden=true;fallback.hidden=false};
+  icon.src='data:image/png;base64,'+i.iconPng;
+ }
  $('filename').textContent=path.split(/[\\/]/).pop();$('filename').title=path;
  $('size').textContent=units(i.size)+' · '+i.name;
  const facts=[['包名',i.bundleId],['版本（构建号）',i.version+' ('+i.build+')'],['签名类型',i.profile],['团队 ID',i.team||'未识别']];

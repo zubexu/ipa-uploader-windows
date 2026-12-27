@@ -47,7 +47,7 @@ let browser,page,current;
  await page.goto(current.url);await get('choose').waitFor();assert(!page.url().includes('#'));
  await capture('welcome');await click('help');await get('guide').waitFor();await click('dismiss');
  await click('manual');await get('path').fill(current.invalid);await get('path').press('Enter');await text('title','无法读取');
- await click('choose');await text('fileMessage','预检');await click('pickKey');await page.waitForFunction(()=>document.querySelector('#keyId').value.length===10);
+ await click('choose');await text('fileMessage','预检');await get('appIcon').waitFor({state:'visible'});assert.equal(await get('appIcon').evaluate(img=>img.naturalWidth),120);assert(!(await get('filemark').isVisible()));await click('pickKey');await page.waitForFunction(()=>document.querySelector('#keyId').value.length===10);
  await get('keyPath').fill(current.keyPath.replace('AuthKey_QA12345678','custom'));assert.equal(await get('keyId').inputValue(),'');
  await click('pickKey');await click('test');await text('authMsg','Issuer ID');
  await get('issuer').fill(current.issuer);await click('test');await text('authMsg','已连接');await click('save');await text('authMsg','本次已记住');

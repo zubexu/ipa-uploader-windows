@@ -28,18 +28,23 @@ type Info struct {
 	Profile  string   `json:"profile"`
 	Expires  string   `json:"expires"`
 	Size     int64    `json:"size"`
+	IconPNG  string   `json:"iconPng,omitempty"`
 	Problems []string `json:"problems"`
 	Warnings []string `json:"warnings"`
 }
 
 type appInfo struct {
-	ID         string `plist:"CFBundleIdentifier"`
-	Version    string `plist:"CFBundleShortVersionString"`
-	Build      string `plist:"CFBundleVersion"`
-	Display    string `plist:"CFBundleDisplayName"`
-	Name       string `plist:"CFBundleName"`
-	Executable string `plist:"CFBundleExecutable"`
-	Platform   string `plist:"DTPlatformName"`
+	ID              string    `plist:"CFBundleIdentifier"`
+	Version         string    `plist:"CFBundleShortVersionString"`
+	Build           string    `plist:"CFBundleVersion"`
+	Display         string    `plist:"CFBundleDisplayName"`
+	Name            string    `plist:"CFBundleName"`
+	Executable      string    `plist:"CFBundleExecutable"`
+	Platform        string    `plist:"DTPlatformName"`
+	Icons           iconGroup `plist:"CFBundleIcons"`
+	IPadIcons       iconGroup `plist:"CFBundleIcons~ipad"`
+	LegacyIconFiles []string  `plist:"CFBundleIconFiles"`
+	LegacyIcon      string    `plist:"CFBundleIconFile"`
 }
 
 // Inspect does not close f or move its seek position. An error indicates an
@@ -64,6 +69,7 @@ func Inspect(f *os.File) (Info, error) {
 		return i, errors.New("主应用信息过长或包含无效字符，请重新导出 IPA。")
 	}
 	i.BundleID, i.Version, i.Build = app.ID, app.Version, app.Build
+	i.IconPNG = zr.appIcon(app)
 	i.Name = app.Display
 	if i.Name == "" {
 		i.Name = app.Name

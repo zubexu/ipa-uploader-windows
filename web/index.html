@@ -46,7 +46,7 @@
 <strong>选择 IPA 文件</strong><span>请选择用 App Store 分发证书签名的安装包</span>
 </button>
 <div id="fileArea" hidden>
-<div class="filebar"><div class="filemark">IPA</div><div class="filename"><b id="filename"></b><small id="size"></small></div><button class="link" id="replace">更换</button></div>
+<div class="filebar"><div class="filemark" id="filemark">IPA</div><img id="appIcon" class="appIcon" alt="应用图标" hidden><div class="filename"><b id="filename"></b><small id="size"></small></div><button class="link" id="replace">更换</button></div>
 <dl id="facts"></dl>
 <div role="status" id="fileMessage" hidden></div>
 </div>
@@ -78,7 +78,7 @@
 <button id="nextFile" class="minor" hidden>选择其他 IPA</button>
 <button id="stop" class="minor" hidden>取消上传</button></div>
 </section>
-<footer><span><svg><use href="#shield"/></svg>私钥仅在本机读取，上传不会自动提审或发布。</span><small>v1.1.0</small></footer>
+<footer><span><svg><use href="#shield"/></svg>私钥仅在本机读取，上传不会自动提审或发布。</span><small>v1.1.1</small></footer>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="cap"><h2 id="guideTitle">首次使用</h2><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
