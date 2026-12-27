@@ -16,9 +16,22 @@ An independent desktop upload assistant for developers who already have an App S
 
 The application does not build, sign, resign, submit for review, release, or distribute apps to testers. An IPA must be prepared separately using the appropriate Apple tooling and the user must have the applicable App Store Connect permissions.
 
+## Windows downloads (pre-release)
+
+[All release assets](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview)
+
+| Windows architecture | Portable ZIP (recommended; includes licenses) | Standalone EXE |
+| --- | --- | --- |
+| x64 (Intel / AMD) | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/IPA-Uploader-1.1.0-Windows-x64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/IPA-Uploader-1.1.0-Windows-x64.exe) |
+| ARM64 | [Download ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/IPA-Uploader-1.1.0-Windows-ARM64-preview.zip) | [Download EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/IPA-Uploader-1.1.0-Windows-ARM64.exe) |
+
+[SHA-256 checksums](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/SHA256SUMS.txt) · [MIT license](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/LICENSE.txt) · [Third-party notices](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/THIRD-PARTY-NOTICES.txt)
+
+The distribution binaries are the prior reproducible macOS cross-builds, not the hash-distinct native Windows CI builds. Physical-host testing, actual Apple upload, and Authenticode signing remain unverified. Verify origin and hash and keep Windows protections enabled.
+
 ## Build and test
 
-This initial public preview provides source code. Build your own Windows executable using the documented commands; no tested Windows binary download is published here yet.
+The source and a separate Windows binary preview are available. Build your own executable using the documented commands below.
 
 See [BUILD.md](BUILD.md). The previously verified builds used Go 1.26.12 with the vendored dependency. On a supported Go host, run:
 

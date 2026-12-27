@@ -1,12 +1,25 @@
 [English README](README.en.md)
 
-本仓库初次公开为**源码预览版**，以 [MIT License](LICENSE) 许可发布项目自有代码；第三方许可见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。暂无已验收的 Windows 二进制下载，请按 [BUILD.md](BUILD.md) 自行构建。
+本项目以 [MIT License](LICENSE) 许可发布自有代码；第三方许可见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。源码及 Windows 二进制预览版均已公开。二进制尚未完成实体 Windows 验收，请按 [BUILD.md](BUILD.md) 自行构建或使用下方预览版。
 
 > 发布预览：1.1.0 源码已在 Windows x64/ARM64 GitHub 托管虚拟机通过离线回归、原生文件选择框及 EXE 启动检测；x64 浏览器模拟通过。实体 Windows 电脑分发包、真实 Apple 上传以及 Authenticode 签名仍待验收。见 [验收记录](VALIDATION.md)。
 
 # IPA 上传助手 1.1.0
 
 适用于 Windows 10 / 11 的 64 位电脑。将已用 App Store 分发方式签名的 iOS IPA 上传至 App Store Connect。工具不改签、不自动分发给测试人员、不提交审核、不发布。
+
+## Windows 下载（预览版）
+
+[全部下载（GitHub Releases）](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview)
+
+| Windows 架构 | 便携 ZIP（推荐，含说明和许可） | 直接下载 EXE |
+| --- | --- | --- |
+| x64（Intel / AMD） | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/IPA-Uploader-1.1.0-Windows-x64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/IPA-Uploader-1.1.0-Windows-x64.exe) |
+| ARM64 | [下载 ZIP](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/IPA-Uploader-1.1.0-Windows-ARM64-preview.zip) | [下载 EXE](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/IPA-Uploader-1.1.0-Windows-ARM64.exe) |
+
+[SHA-256 校验清单](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/SHA256SUMS.txt) · [MIT 许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/LICENSE.txt) · [第三方许可](https://github.com/zubexu/ipa-uploader-windows/releases/download/v1.1.0-windows-preview/THIRD-PARTY-NOTICES.txt)
+
+发布的 EXE 是原 macOS 交叉编译产物，和 Windows CI 原生构建的哈希不同；不宣称其已在实体 Windows 或 Apple 真实上传场景验收。未签 Windows Authenticode，请核验来源并保留系统安全防护。
 
 ## 首次使用
 

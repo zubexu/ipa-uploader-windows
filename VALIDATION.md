@@ -27,6 +27,12 @@ Both runs passed on GitHub-hosted Windows virtual machines, not consumer physica
 - A real App Store Connect upload, provisioning/signature acceptance by Apple, or TestFlight visibility.
 - Authenticode signing of a distributed Windows executable.
 
-No real Apple account, private key, production IPA, Apple upload, App Review submission or binary publication was involved. The public release remains a source-only preview.
+No real Apple account, private key, production IPA, Apple upload or App Review submission was involved. The initial source preview remains source-only.
 
 中文：双架构 Windows 虚拟机离线回归、原生文件选择框、编译及本机 EXE 启动均通过；x64 还通过合成数据的浏览器流程模拟。实体 Windows 电脑、实际分发 ZIP、ARM64 浏览器流程、真实 Apple 上传和 Windows 数字签名独立待验收。详见上述可公开查验的流水线。
+
+## Separate Windows binary pre-release — 2026-12-27
+
+[Windows binary preview](https://github.com/zubexu/ipa-uploader-windows/releases/tag/v1.1.0-windows-preview) publishes the original reproducible macOS-cross-built x64 and ARM64 executables. Both executables were recovered from the original distributions after ZIP CRC, PE architecture, SHA-256 and a targeted sensitive-marker scan; 63 build/runtime/test inputs match the public source byte-for-byte. Repackaged ZIPs include the exact original executables, MIT license, third-party notices, usage notes and updated checksums.
+
+GitHub's SHA-256 digests for all eight assets matched the local release files. Native CI builds are hash-distinct from these executables, and no physical Windows or actual Apple upload test has been added. The prerelease is not a production acceptance claim.
